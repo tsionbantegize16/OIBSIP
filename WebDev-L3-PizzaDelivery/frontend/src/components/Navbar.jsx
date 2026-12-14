@@ -1,0 +1,77 @@
+import { Link, NavLink } from "react-router-dom";
+import { LayoutDashboard, LogIn, LogOut, Pizza, ShieldCheck, UserPlus } from "lucide-react";
+import { useAuth } from "../hooks/useAuth";
+
+const navClass = ({ isActive }) => `nav-link${isActive ? " active" : ""}`;
+
+export default function Navbar() {
+  const { user, role, isAuthenticated, isLoading, logout } = useAuth();
+  const isAdmin = role === "admin";
+
+  return (
+    <header className={`navbar${isAdmin ? " navbar-admin" : ""}`}>
+      <div className="navbar-inner">
+        <Link to={isAdmin ? "/admin/dashboard" : isAuthenticated ? "/dashboard" : "/login"} className="brand">
+          <Pizza size={26} aria-hidden="true" />
+          <span>
+            Oasis <strong>Pizza</strong>
+          </span>
+          {isAdmin && <span className="badge badge-admin">Admin</span>}
+        </Link>
+
+        {!isLoading && (
+          <nav aria-label="Main" className="nav-links">
+            {isAuthenticated ? (
+              <>
+                <NavLink to={isAdmin ? "/admin/dashboard" : "/dashboard"} className={navClass}>
+                  <LayoutDashboard size={18} aria-hidden="true" />
+                  Dashboard
+                </NavLink>
+
+                <div className="nav-user" title={user?.email}>
+                  <span className="avatar" aria-hidden="true">
+                    {(user?.name || "?").charAt(0).toUpperCase()}
+                  </span>
+                  <span className="nav-user-text">
+                    <span className="nav-user-name">{user?.name}</span>
+                    <span className="nav-user-role">
+                      {isAdmin ? (
+                        <>
+                          <ShieldCheck size={12} aria-hidden="true" /> Administrator
+                        </>
+                      ) : user?.isEmailVerified ? (
+                        "Verified customer"
+                      ) : (
+                        "Email not verified"
+                      )}
+                    </span>
+                  </span>
+                </div>
+
+                <button type="button" className="btn btn-ghost" onClick={() => logout()}>
+                  <LogOut size={18} aria-hidden="true" />
+                  Logout
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" className={navClass}>
+                  <LogIn size={18} aria-hidden="true" />
+                  Sign in
+                </NavLink>
+                <NavLink to="/register" className={navClass}>
+                  <UserPlus size={18} aria-hidden="true" />
+                  Register
+                </NavLink>
+                <NavLink to="/admin/login" className={navClass}>
+                  <ShieldCheck size={18} aria-hidden="true" />
+                  Admin
+                </NavLink>
+              </>
+            )}
+          </nav>
+        )}
+      </div>
+    </header>
+  );
+}
