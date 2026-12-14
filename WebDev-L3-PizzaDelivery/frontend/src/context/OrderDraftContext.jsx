@@ -6,7 +6,7 @@ import { draftUsage, MAX_QTY_PER_ITEM } from "../utils/stock";
  * The order draft ("cart") handed to the Order Summary / Checkout step.
  *
  * Item shapes (match the backend's POST /api/orders/create-order body):
- *   { key, type: "preset", pizzaId, name, unitPrice, quantity, imageUrl, ingredientIds }
+ *   { key, type: "preset", pizzaId, name, category, unitPrice, quantity, imageUrl, ingredientIds }
  *   { key, type: "custom", name, unitPrice, quantity,
  *     customConfig: { baseId, sauceId, cheeseId, vegetableIds },
  *     details: { base, sauce, cheese, vegetables: [{ name, price }] } }
@@ -60,6 +60,7 @@ export function OrderDraftProvider({ userId, children }) {
         type: "preset",
         pizzaId: pizza._id,
         name: pizza.name,
+        category: pizza.category,
         unitPrice: pizza.price,
         quantity,
         imageUrl: pizza.imageUrl || "",

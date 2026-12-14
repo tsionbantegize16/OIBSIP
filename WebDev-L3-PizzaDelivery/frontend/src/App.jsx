@@ -15,6 +15,7 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import AdminLoginPage from "./pages/AdminLoginPage";
 import UserDashboardPage from "./pages/UserDashboardPage";
 import OrderSummaryPage from "./pages/OrderSummaryPage";
+import MyOrdersPage from "./pages/MyOrdersPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
@@ -62,6 +63,7 @@ export default function App() {
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<UserDashboardPage />} />
               <Route path="/order-summary" element={<OrderSummaryPage />} />
+              <Route path="/orders" element={<MyOrdersPage />} />
             </Route>
 
             {/* Admins */}

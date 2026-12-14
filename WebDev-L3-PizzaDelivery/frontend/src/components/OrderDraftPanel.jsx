@@ -3,7 +3,7 @@ import { ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
 import { useOrderDraft } from "../hooks/useOrderDraft";
 import QuantityStepper from "./ui/QuantityStepper";
 import { formatPrice } from "../utils/format";
-import { customIngredientIds, maxMakeable, MAX_QTY_PER_ITEM } from "../utils/stock";
+import { maxForDraftItem } from "../utils/stock";
 
 const describeCustom = (d) =>
   [d.sauce?.name, d.cheese?.name, ...(d.vegetables || []).map((v) => v.name)].filter(Boolean).join(" · ");
@@ -14,13 +14,6 @@ const describeCustom = (d) =>
  */
 export default function OrderDraftPanel({ ingredientsById = {}, showProceed = true, title = "Your order" }) {
   const { items, itemCount, subtotal, usage, setQuantity, removeItem, clearDraft } = useOrderDraft();
-  const haveStockData = Object.keys(ingredientsById).length > 0;
-
-  const maxFor = (item) => {
-    if (!haveStockData) return MAX_QTY_PER_ITEM;
-    const ids = item.type === "custom" ? customIngredientIds(item.customConfig) : item.ingredientIds || [];
-    return Math.min(MAX_QTY_PER_ITEM, item.quantity + maxMakeable(ids, ingredientsById, usage));
-  };
 
   return (
     <section className="draft-panel" aria-labelledby="draft-title">
@@ -47,7 +40,7 @@ export default function OrderDraftPanel({ ingredientsById = {}, showProceed = tr
                   <QuantityStepper
                     value={item.quantity}
                     onChange={(q) => setQuantity(item.key, q)}
-                    max={maxFor(item)}
+                    max={maxForDraftItem(item, ingredientsById, usage)}
                     label={`Quantity of ${item.name}`}
                     size="sm"
                   />

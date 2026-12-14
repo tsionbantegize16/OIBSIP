@@ -60,3 +60,13 @@ export const maxMakeable = (ingredientIds, ingredientsById, usage) => {
   }
   return Math.max(0, max);
 };
+
+/**
+ * Max quantity for a line already in the draft: its current quantity plus
+ * whatever stock is still free for its ingredients (capped at MAX_QTY_PER_ITEM).
+ */
+export const maxForDraftItem = (item, ingredientsById, usage) => {
+  if (Object.keys(ingredientsById).length === 0) return MAX_QTY_PER_ITEM; // no stock data yet
+  const ids = item.type === "custom" ? customIngredientIds(item.customConfig) : item.ingredientIds || [];
+  return Math.min(MAX_QTY_PER_ITEM, item.quantity + maxMakeable(ids, ingredientsById, usage));
+};
