@@ -1,50 +1,61 @@
 require("dotenv").config();
+
 const http = require("http");
 const express = require("express");
 const cors = require("cors");
 const helmet = require("helmet");
 const morgan = require("morgan");
 const { Server } = require("socket.io");
-const swaggerUi = require("swagger-ui-express");
-const swaggerJsdoc = require("swagger-jsdoc");
 
-const swaggerSpec = swaggerJsdoc({
-  definition: {
-    openapi: "3.0.0",
-    info: { title: "Pizza Delivery API", version: "1.0.0" },
-    servers: [{ url: `http://localhost:${process.env.PORT || 5000}` }],
-  },
-  apis: ["./server.js", "./routes/*.js"],
-});
+const env = require("./config/env");
+const connectDB = require("./config/db");
+const { setupSwagger } = require("./config/swagger");
+const { verifyMailer } = require("./utils/mailer");
+const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: env.CLIENT_URL,
     methods: ["GET", "POST", "PATCH"],
   },
 });
 
-app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
-app.use(express.json());
-app.use(morgan("dev"));
+// Swagger UI is mounted before helmet: helmet's CSP (upgrade-insecure-requests)
+// can break the docs page on plain http://localhost.
+setupSwagger(app);
 
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use(helmet());
+app.use(cors({ origin: env.CLIENT_URL }));
+app.use(morgan(env.isProduction ? "combined" : "dev"));
+app.use(express.json());
 
 /**
  * @openapi
  * /api/health:
  *   get:
  *     summary: Health check
+ *     tags: [System]
  *     responses:
  *       200:
  *         description: Server is up
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success: { type: boolean, example: true }
+ *                 status: { type: string, example: ok }
+ *                 service: { type: string, example: pizza-delivery-backend }
  */
 app.get("/api/health", (req, res) => {
-  res.json({ status: "ok", service: "pizza-delivery-backend" });
+  res.json({ success: true, status: "ok", service: "pizza-delivery-backend" });
 });
+
+// Must stay after all routes.
+app.use(notFound);
+app.use(errorHandler);
 
 io.on("connection", (socket) => {
   console.log("Client connected:", socket.id);
@@ -53,7 +64,20 @@ io.on("connection", (socket) => {
   });
 });
 
-const PORT = process.env.PORT || 5000;
-server.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+const start = async () => {
+  try {
+    await connectDB();
+    await verifyMailer();
+    server.listen(env.PORT, () => {
+      console.log(`Server running on http://localhost:${env.PORT}`);
+      console.log(`Swagger docs at http://localhost:${env.PORT}/api-docs`);
+    });
+  } catch (err) {
+    console.error("[startup]", err.message);
+    process.exit(1);
+  }
+};
+
+start();
+
+module.exports = { app, server, io };
