@@ -2,7 +2,7 @@
 //
 // Usage:
 //   npm run seed:admin -- <email> <password> [name]
-// or set ADMIN_EMAIL / ADMIN_PASSWORD / ADMIN_NAME in the environment.
+// or set SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD / SEED_ADMIN_NAME in .env.
 
 require("dotenv").config({ quiet: true });
 const mongoose = require("mongoose");
@@ -10,9 +10,9 @@ const connectDB = require("../config/db");
 const User = require("../models/User");
 
 const [argEmail, argPassword, ...argName] = process.argv.slice(2);
-const email = (argEmail || process.env.ADMIN_EMAIL || "").toLowerCase().trim();
-const password = argPassword || process.env.ADMIN_PASSWORD || "";
-const name = argName.join(" ") || process.env.ADMIN_NAME || "Admin";
+const email = (argEmail || process.env.SEED_ADMIN_EMAIL || "").toLowerCase().trim();
+const password = argPassword || process.env.SEED_ADMIN_PASSWORD || "";
+const name = argName.join(" ") || process.env.SEED_ADMIN_NAME || "Admin";
 
 const run = async () => {
   if (!email || !password) {
