@@ -1733,3 +1733,626 @@ a:hover {
     grid-column: 2;
   }
 }
+
+/* ==========================================================================
+   Frontend Module 4 - live tracking, admin orders, admin inventory
+   ========================================================================== */
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.section-head .section-title {
+  margin-bottom: 0;
+}
+
+.see-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+  text-decoration: none;
+}
+
+.head-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* ---- Live status pill ---- */
+
+.live-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.4rem 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.live-status.is-live {
+  background: var(--color-success-bg);
+  color: var(--color-success);
+  border-color: #bfe3ca;
+}
+
+.live-status.is-offline {
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  border-color: #f2d999;
+}
+
+.live-status .icon-button {
+  width: 26px;
+  height: 26px;
+  margin-left: 0;
+  color: inherit;
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.is-live .live-dot {
+  animation: pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+/* ---- Customer tracker ---- */
+
+.tracker-list,
+.admin-order-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tracker-card,
+.admin-order {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1.15rem 1.25rem;
+  transition: box-shadow 0.4s, border-color 0.4s;
+}
+
+.tracker-card.is-updated,
+.admin-order.is-updated {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.update-badge {
+  margin-left: 0.5rem;
+  vertical-align: middle;
+}
+
+.tracker-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.tracker-head h3 {
+  font-size: 1.05rem;
+}
+
+.tracker-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.tracker-headline {
+  margin: 0.85rem 0 0.25rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--color-primary-hover);
+}
+
+.tracker-items {
+  list-style: none;
+  margin: 0.9rem 0 0;
+  padding: 0.6rem 0 0;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.9rem;
+}
+
+.tracker-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.2rem 0;
+}
+
+.tracker-history {
+  margin-top: 0.6rem;
+  font-size: 0.875rem;
+}
+
+.tracker-history summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.tracker-history ol {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+}
+
+/* ---- 3-stage progress ---- */
+
+.order-progress {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0.75rem 0 0;
+  padding: 0;
+  counter-reset: none;
+}
+
+.progress-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.4rem;
+}
+
+/* connector line between steps */
+.progress-step:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: 19px;
+  right: 50%;
+  width: 100%;
+  height: 4px;
+  background: #e8ddd1;
+  z-index: 0;
+}
+
+.progress-step.is-done:not(:first-child)::before,
+.progress-step.is-active:not(:first-child)::before {
+  background: var(--color-success);
+}
+
+.progress-icon {
+  position: relative;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #efe6dc;
+  color: #a39486;
+  border: 3px solid var(--color-surface);
+}
+
+.is-done .progress-icon {
+  background: var(--color-success);
+  color: #fff;
+}
+
+.is-active .progress-icon {
+  background: var(--color-primary);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--color-primary-soft);
+}
+
+.progress-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.progress-label {
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.is-todo .progress-label {
+  color: var(--color-muted);
+}
+
+.progress-time {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.order-progress.compact {
+  margin: 0;
+}
+
+.order-progress.compact .progress-icon {
+  width: 30px;
+  height: 30px;
+  border-width: 2px;
+}
+
+.order-progress.compact .progress-step:not(:first-child)::before {
+  top: 14px;
+  height: 3px;
+}
+
+.order-progress.compact .progress-label {
+  font-size: 0.75rem;
+}
+
+/* ---- Admin orders ---- */
+
+.filter-bar {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.filter-bar label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.filter-count {
+  margin-left: auto;
+}
+
+.text-input {
+  min-height: 40px;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #cfc2b5;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  color: inherit;
+  background: #fff;
+}
+
+.text-input:focus {
+  outline: none;
+  border-color: var(--color-focus);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+.text-input.invalid {
+  border-color: var(--color-error);
+}
+
+.admin-order-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: start;
+}
+
+.admin-order-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.admin-order-info h3 {
+  font-size: 1rem;
+}
+
+.customer {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.35rem;
+  word-break: break-word;
+}
+
+.admin-order-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.admin-order-money {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+}
+
+.admin-order-status {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.3fr);
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.advance-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.advance-row .text-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.correction {
+  grid-column: 1 / -1;
+  font-size: 0.875rem;
+}
+
+.correction summary {
+  cursor: pointer;
+  color: var(--color-muted);
+  width: fit-content;
+}
+
+.correction-form {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.correction-form .grow {
+  flex: 1;
+  min-width: 180px;
+}
+
+.correction-form .grow .text-input {
+  width: 100%;
+}
+
+.admin-order .alert {
+  margin: 0.75rem 0 0;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+/* ---- Stat tiles + link cards ---- */
+
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-muted);
+}
+
+.stat-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.tile-warning {
+  background: var(--color-warning-bg);
+  border-color: #f2d999;
+  color: var(--color-warning);
+}
+
+.tile-error {
+  background: var(--color-error-bg);
+  border-color: #f5c2bd;
+  color: var(--color-error);
+}
+
+.card-link {
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.card-link:hover {
+  color: inherit;
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow);
+}
+
+.card-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* ---- Inventory ---- */
+
+.chip-sm {
+  min-height: 30px;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.8rem;
+}
+
+.chip-toggle input {
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.inv-group {
+  margin-bottom: 1.5rem;
+}
+
+.inv-group-title {
+  font-size: 1.15rem;
+  margin-bottom: 0.5rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.inv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.inv-table th,
+.inv-table td {
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.inv-table thead th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+  background: #fbf6f0;
+  white-space: nowrap;
+}
+
+.inv-table tbody tr:last-child th,
+.inv-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.inv-row.inv-low {
+  background: #fffbea;
+}
+
+.inv-row.inv-out {
+  background: #fff4f2;
+}
+
+.inv-row.is-dirty {
+  box-shadow: inset 3px 0 0 var(--color-focus);
+}
+
+.inv-name {
+  font-weight: 600;
+}
+
+.text-input.num {
+  width: 84px;
+  min-height: 36px;
+}
+
+.inv-stock {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+.switch input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+}
+
+.inv-actions {
+  white-space: nowrap;
+}
+
+.inv-actions .icon-button {
+  margin-left: 0.25rem;
+  vertical-align: middle;
+}
+
+.inv-feedback {
+  display: block;
+  min-height: 1.1em;
+  margin-top: 0.2rem;
+}
+
+.btn-sm {
+  min-height: 34px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.text-error {
+  color: var(--color-error);
+}
+
+.text-success {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.alert-list {
+  margin: 0.4rem 0;
+  padding-left: 1.2rem;
+}
+
+@media (max-width: 860px) {
+  .admin-order-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-order-money {
+    flex-direction: row;
+    align-items: center;
+  }
+  .admin-order-status {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-live .live-dot {
+    animation: none;
+  }
+  .tracker-card,
+  .admin-order {
+    transition: none;
+  }
+}

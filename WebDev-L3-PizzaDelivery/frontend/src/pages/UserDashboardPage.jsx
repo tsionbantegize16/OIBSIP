@@ -8,6 +8,7 @@ import Alert from "../components/ui/Alert";
 import PresetMenu from "../components/PresetMenu";
 import CustomPizzaBuilder from "../components/CustomPizzaBuilder";
 import OrderDraftPanel from "../components/OrderDraftPanel";
+import LiveOrdersSection from "../components/LiveOrdersSection";
 
 export default function UserDashboardPage() {
   const { user } = useAuth();
@@ -63,6 +64,9 @@ export default function UserDashboardPage() {
 
       <div className="dashboard-layout">
         <div className="dashboard-content">
+          {/* Live order tracking (hidden until the customer has a paid order) */}
+          <LiveOrdersSection variant="dashboard" />
+
           <section id="menu" className="section" aria-labelledby="menu-title">
             <h2 id="menu-title" className="section-title">
               Our menu

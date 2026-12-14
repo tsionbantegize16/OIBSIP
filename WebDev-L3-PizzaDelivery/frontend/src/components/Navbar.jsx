@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import { ClipboardList, LayoutDashboard, LogIn, LogOut, Pizza, ShieldCheck, ShoppingBag, UserPlus } from "lucide-react";
+import { Boxes, ClipboardList, LayoutDashboard, LogIn, LogOut, Pizza, ShieldCheck, ShoppingBag, UserPlus } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { useOrderDraft } from "../hooks/useOrderDraft";
 
@@ -29,6 +29,18 @@ export default function Navbar() {
                   <LayoutDashboard size={18} aria-hidden="true" />
                   Dashboard
                 </NavLink>
+                {isAdmin && (
+                  <>
+                    <NavLink to="/admin/orders" className={navClass}>
+                      <ClipboardList size={18} aria-hidden="true" />
+                      Orders
+                    </NavLink>
+                    <NavLink to="/admin/inventory" className={navClass}>
+                      <Boxes size={18} aria-hidden="true" />
+                      Inventory
+                    </NavLink>
+                  </>
+                )}
                 {!isAdmin && (
                   <NavLink to="/orders" className={navClass}>
                     <ClipboardList size={18} aria-hidden="true" />

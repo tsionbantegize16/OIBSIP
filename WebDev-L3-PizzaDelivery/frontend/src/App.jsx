@@ -17,6 +17,8 @@ import UserDashboardPage from "./pages/UserDashboardPage";
 import OrderSummaryPage from "./pages/OrderSummaryPage";
 import MyOrdersPage from "./pages/MyOrdersPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
+import AdminOrdersPage from "./pages/AdminOrdersPage";
+import AdminInventoryPage from "./pages/AdminInventoryPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 // "/" sends everyone to the right starting page.
@@ -69,6 +71,8 @@ export default function App() {
             {/* Admins */}
             <Route element={<AdminRoute />}>
               <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+              <Route path="/admin/orders" element={<AdminOrdersPage />} />
+              <Route path="/admin/inventory" element={<AdminInventoryPage />} />
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />
