@@ -63,6 +63,10 @@ const orderSchema = new mongoose.Schema(
     razorpaySignature: { type: String, default: "" },
     paidAt: { type: Date },
 
+    // Set once when stock is deducted, so it can never happen twice.
+    inventoryDeducted: { type: Boolean, default: false },
+    inventoryDeductedAt: { type: Date },
+
     orderStatus: { type: String, enum: ORDER_STATUSES, default: "Order Received" },
     statusHistory: { type: [statusHistorySchema], default: [] },
   },

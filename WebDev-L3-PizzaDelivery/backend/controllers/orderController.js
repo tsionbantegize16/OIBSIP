@@ -4,15 +4,36 @@ const Order = require("../models/Order");
 const httpError = require("../utils/httpError");
 const { priceOrderItems } = require("../services/orderPricing");
 const { getRazorpay, isRazorpayConfigured, isMockMode } = require("../config/razorpay");
+const { deductStockForOrder } = require("../services/inventoryService");
 
 /**
- * Runs once, right after an order is confirmed as PAID.
- * TODO(Module 5): deduct ingredient stock for this order and trigger
- * low-stock checks, e.g. `await deductInventoryForOrder(order)`.
- * TODO(Module 6): emit the Socket.io order update here.
+ * Runs after an order is confirmed as PAID.
+ * Stock deduction is guarded inside deductStockForOrder (atomic
+ * inventoryDeducted flag), so calling this more than once is safe.
+ * Low-stock emails are sent by the node-cron job (jobs/lowStockCron.js).
+ * TODO(Module 6): emit the Socket.io "Order Received" (paid) event to the
+ * customer and admin rooms from verifyPayment, after this hook runs.
  */
-// eslint-disable-next-line no-unused-vars
-const onOrderPaid = async (order) => {};
+const onOrderPaid = async (order) => {
+  try {
+    const r = await deductStockForOrder(order);
+    if (r.skipped) return r;
+
+    const problems = [...r.shortfalls, ...r.missing];
+    if (problems.length) {
+      console.warn(
+        `[inventory] Order ${order._id}: stock problems -`,
+        problems.map((p) => `${p.name || p.ingredientId} needed ${p.needed}, had ${p.available ?? 0}`).join("; ")
+      );
+    }
+    console.log(`[inventory] Order ${order._id}: deducted ${r.deducted.length + r.shortfalls.length} ingredient(s)`);
+    return r;
+  } catch (err) {
+    // Payment is already confirmed; never fail the response because of stock.
+    console.error(`[inventory] Order ${order._id}: deduction failed -`, err.message);
+    return null;
+  }
+};
 
 const canAccessOrder = (user, order) =>
   user.role === "admin" || String(order.user) === String(user._id);
@@ -101,6 +122,9 @@ const verifyPayment = async (req, res) => {
 
   // Idempotent: confirming an already-paid order just returns it.
   if (order.paymentStatus === "PAID") {
+    // Self-heal: if an earlier attempt crashed before deducting, do it now.
+    // deductStockForOrder never deducts twice.
+    if (!order.inventoryDeducted) await onOrderPaid(order);
     return res.json({ success: true, order, message: "Payment already verified" });
   }
 

@@ -1,4 +1,5 @@
 const mongoose = require("mongoose");
+const env = require("../config/env");
 
 const INGREDIENT_CATEGORIES = ["base", "sauce", "cheese", "vegetable"];
 
@@ -33,7 +34,7 @@ const ingredientSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: [0, "Low stock threshold cannot be negative"],
-      default: 20,
+      default: () => env.LOW_STOCK_DEFAULT_THRESHOLD,
     },
     isAvailable: { type: Boolean, default: true },
   },

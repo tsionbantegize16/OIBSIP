@@ -32,6 +32,9 @@ const env = {
   RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET || "",
   // Simulated payments when real test keys are absent (never in production).
   RAZORPAY_MOCK_MODE: toBool(process.env.RAZORPAY_MOCK_MODE, false),
+
+  CRON_SCHEDULE: process.env.CRON_SCHEDULE || "0 */1 * * *",
+  LOW_STOCK_DEFAULT_THRESHOLD: toInt(process.env.LOW_STOCK_DEFAULT_THRESHOLD, 20),
 };
 
 env.isProduction = env.NODE_ENV === "production";
