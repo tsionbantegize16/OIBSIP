@@ -1,0 +1,6 @@
+/* Entry stylesheet. Order matters: later files may refine earlier ones. */
+@import "./base.css"; /* Design tokens, reset, buttons, forms, navbar, auth pages */
+@import "./ordering.css"; /* Customer dashboard, menu cards, pizza builder, order draft */
+@import "./checkout.css"; /* Order summary, payment, confirmation, order list */
+@import "./tracking-admin.css"; /* Live tracking, admin orders, admin inventory */
+@import "./home-account.css"; /* Home page, menu catalog, profile, admin menu */

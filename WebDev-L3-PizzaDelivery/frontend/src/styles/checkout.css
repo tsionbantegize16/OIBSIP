@@ -1,0 +1,365 @@
+/* ==========================================================================
+   Frontend Module 3 - order summary, checkout, confirmation, my orders
+   ========================================================================== */
+
+.summary-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.line-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.line-item {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.line-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  display: grid;
+  place-items: center;
+}
+
+.line-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.line-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.line-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.line-head h3 {
+  font-size: 1.05rem;
+}
+
+.category-pill {
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #f1ebe4;
+}
+
+.category-pill.category-custom {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+.custom-config {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 0.35rem 1rem;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.custom-config dt {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+}
+
+.custom-config dd {
+  margin: 0;
+}
+
+.line-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.line-controls .icon-button {
+  margin-left: 0;
+}
+
+.line-total {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.summary-card {
+  position: sticky;
+  top: 80px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.summary-card h2 {
+  font-size: 1.15rem;
+}
+
+.summary-card p,
+.summary-card .alert {
+  margin: 0;
+}
+
+.cost-rows {
+  margin: 0;
+}
+
+.cost-rows > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.35rem 0;
+}
+
+.cost-rows dd {
+  margin: 0;
+}
+
+.cost-rows .free {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.cost-total {
+  border-top: 1px solid var(--color-border);
+  margin-top: 0.35rem;
+  padding-top: 0.65rem !important;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.btn-lg {
+  min-height: 52px;
+  font-size: 1.05rem;
+}
+
+.secure-note {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  justify-content: center;
+  color: var(--color-muted);
+}
+
+/* ---- Mock payment dialog ---- */
+
+.mock-dialog {
+  width: min(92vw, 420px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+}
+
+.mock-dialog::backdrop {
+  background: rgba(31, 38, 51, 0.55);
+}
+
+.mock-dialog-body {
+  padding: 1.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+}
+
+.mock-dialog-body p {
+  margin: 0;
+}
+
+.mock-details {
+  width: 100%;
+  margin: 0;
+  padding: 0.75rem;
+  background: var(--color-bg);
+  border-radius: var(--radius-sm);
+}
+
+.mock-details > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.2rem 0;
+}
+
+.mock-details dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.mock-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* ---- Confirmation ---- */
+
+.confirmation {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 2rem;
+  text-align: center;
+}
+
+.confirmation-icon {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 0.75rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.confirmation h1 {
+  font-size: 1.8rem;
+}
+
+.confirmation-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+  text-align: left;
+}
+
+.confirmation-details dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.confirmation-details dd {
+  margin: 0.2rem 0 0;
+  word-break: break-all;
+}
+
+.confirmation-total {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.confirmation-items {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  text-align: left;
+  border-top: 1px solid var(--color-border);
+}
+
+.confirmation-items li {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.confirmation-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ---- My orders ---- */
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.order-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.order-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+}
+
+.order-card p {
+  margin: 0.5rem 0;
+}
+
+.order-card-head,
+.order-card-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.order-badges {
+  display: flex;
+  gap: 0.4rem;
+}
+
+@media (max-width: 860px) {
+  .summary-layout {
+    grid-template-columns: 1fr;
+  }
+  .summary-card {
+    position: static;
+  }
+}
+
+@media (max-width: 520px) {
+  .line-item {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  .line-thumb {
+    width: 56px;
+    height: 56px;
+  }
+  .line-total {
+    grid-column: 2;
+  }
+}
