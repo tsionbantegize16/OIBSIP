@@ -17,6 +17,9 @@ const env = {
   CLIENT_URL: process.env.CLIENT_URL || "http://localhost:5173",
   MONGODB_URI: process.env.MONGODB_URI || "",
 
+  JWT_SECRET: process.env.JWT_SECRET || "",
+  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "7d",
+
   SMTP_HOST: process.env.SMTP_HOST || "",
   SMTP_PORT: toInt(process.env.SMTP_PORT, 587),
   SMTP_SECURE: toBool(process.env.SMTP_SECURE, false),

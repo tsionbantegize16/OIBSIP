@@ -32,10 +32,11 @@ const swaggerSpec = swaggerJsdoc({
     },
   },
   // server.js holds the /api/health doc; routes/*.js will hold module docs.
+  // Forward slashes so the glob also matches on Windows.
   apis: [
     path.join(__dirname, "..", "server.js"),
     path.join(__dirname, "..", "routes", "*.js"),
-  ],
+  ].map((p) => p.replace(/\\/g, "/")),
 });
 
 const setupSwagger = (app) => {

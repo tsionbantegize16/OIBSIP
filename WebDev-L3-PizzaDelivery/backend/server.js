@@ -12,6 +12,7 @@ const connectDB = require("./config/db");
 const { setupSwagger } = require("./config/swagger");
 const { verifyMailer } = require("./utils/mailer");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
+const authRoutes = require("./routes/authRoutes");
 
 const app = express();
 const server = http.createServer(app);
@@ -52,6 +53,8 @@ app.use(express.json());
 app.get("/api/health", (req, res) => {
   res.json({ success: true, status: "ok", service: "pizza-delivery-backend" });
 });
+
+app.use("/api/auth", authRoutes);
 
 // Must stay after all routes.
 app.use(notFound);
