@@ -13,6 +13,7 @@ const { setupSwagger } = require("./config/swagger");
 const { verifyMailer } = require("./utils/mailer");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 const authRoutes = require("./routes/authRoutes");
+const menuRoutes = require("./routes/menuRoutes");
 
 const app = express();
 const server = http.createServer(app);
@@ -55,6 +56,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/auth", authRoutes);
+app.use("/api", menuRoutes); // GET /api/menu, GET /api/ingredients
 
 // Must stay after all routes.
 app.use(notFound);
