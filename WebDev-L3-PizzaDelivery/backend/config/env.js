@@ -27,6 +27,11 @@ const env = {
   SMTP_PASS: process.env.SMTP_PASS || "",
   SMTP_FROM: process.env.SMTP_FROM || "",
   ADMIN_ALERT_EMAIL: process.env.ADMIN_ALERT_EMAIL || "",
+
+  RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID || "",
+  RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET || "",
+  // Simulated payments when real test keys are absent (never in production).
+  RAZORPAY_MOCK_MODE: toBool(process.env.RAZORPAY_MOCK_MODE, false),
 };
 
 env.isProduction = env.NODE_ENV === "production";

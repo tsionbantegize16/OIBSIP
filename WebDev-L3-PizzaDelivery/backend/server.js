@@ -14,6 +14,8 @@ const { verifyMailer } = require("./utils/mailer");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
 const authRoutes = require("./routes/authRoutes");
 const menuRoutes = require("./routes/menuRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+const { describePaymentMode } = require("./config/razorpay");
 
 const app = express();
 const server = http.createServer(app);
@@ -57,6 +59,7 @@ app.get("/api/health", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api", menuRoutes); // GET /api/menu, GET /api/ingredients
+app.use("/api/orders", orderRoutes);
 
 // Must stay after all routes.
 app.use(notFound);
@@ -73,6 +76,7 @@ const start = async () => {
   try {
     await connectDB();
     await verifyMailer();
+    console.log("[payments]", describePaymentMode());
     server.listen(env.PORT, () => {
       console.log(`Server running on http://localhost:${env.PORT}`);
       console.log(`Swagger docs at http://localhost:${env.PORT}/api-docs`);
