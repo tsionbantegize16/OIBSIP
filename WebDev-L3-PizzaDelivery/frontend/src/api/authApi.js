@@ -12,4 +12,5 @@ export const authApi = {
   resetPassword: (token, newPassword) =>
     axiosClient.post("/auth/reset-password", { token, newPassword }).then((r) => r.data),
   me: () => axiosClient.get("/auth/me").then((r) => r.data),
+  adminMe: () => axiosClient.get("/auth/admin/me").then((r) => r.data),
 };

@@ -1,5 +1,5 @@
 import { Link, NavLink } from "react-router-dom";
-import { Boxes, ClipboardList, LayoutDashboard, LogIn, LogOut, Pizza, ShieldCheck, ShoppingBag, UserPlus } from "lucide-react";
+import { BookOpen, Boxes, ClipboardList, LayoutDashboard, LogIn, LogOut, Pizza, ShieldCheck, ShoppingBag, UserPlus } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { useOrderDraft } from "../hooks/useOrderDraft";
 
@@ -13,7 +13,7 @@ export default function Navbar() {
   return (
     <header className={`navbar${isAdmin ? " navbar-admin" : ""}`}>
       <div className="navbar-inner">
-        <Link to={isAdmin ? "/admin/dashboard" : isAuthenticated ? "/dashboard" : "/login"} className="brand">
+        <Link to={isAdmin ? "/admin/dashboard" : isAuthenticated ? "/dashboard" : "/"} className="brand">
           <Pizza size={26} aria-hidden="true" />
           <span>
             Oasis <strong>Pizza</strong>
@@ -39,6 +39,10 @@ export default function Navbar() {
                       <Boxes size={18} aria-hidden="true" />
                       Inventory
                     </NavLink>
+                    <NavLink to="/admin/menu" className={navClass}>
+                      <BookOpen size={18} aria-hidden="true" />
+                      Menu
+                    </NavLink>
                   </>
                 )}
                 {!isAdmin && (
@@ -59,7 +63,7 @@ export default function Navbar() {
                   </NavLink>
                 )}
 
-                <div className="nav-user" title={user?.email}>
+                <NavLink to="/profile" className="nav-user" title={`${user?.email} · View profile`}>
                   <span className="avatar" aria-hidden="true">
                     {(user?.name || "?").charAt(0).toUpperCase()}
                   </span>
@@ -77,7 +81,7 @@ export default function Navbar() {
                       )}
                     </span>
                   </span>
-                </div>
+                </NavLink>
 
                 <button type="button" className="btn btn-ghost" onClick={() => logout()}>
                   <LogOut size={18} aria-hidden="true" />
@@ -86,6 +90,10 @@ export default function Navbar() {
               </>
             ) : (
               <>
+                <NavLink to="/" end className={navClass}>
+                  <BookOpen size={18} aria-hidden="true" />
+                  Menu
+                </NavLink>
                 <NavLink to="/login" className={navClass}>
                   <LogIn size={18} aria-hidden="true" />
                   Sign in

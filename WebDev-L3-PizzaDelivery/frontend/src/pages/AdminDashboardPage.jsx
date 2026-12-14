@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, Bike, Boxes, ChefHat, ClipboardList, TriangleAlert } from "lucide-react";
+import { ArrowRight, Bike, BookOpen, Boxes, ExternalLink, UserCog, ChefHat, ClipboardList, TriangleAlert } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { useOrderSocket } from "../hooks/useOrderSocket";
 import { getAdminOrders, getInventory } from "../services/adminService";
+import { API_DOCS_URL } from "../utils/apiDocs";
 
 // Counts for the overview cards (each a cheap limit=1 query for its total).
 const loadStats = async () => {
@@ -88,6 +89,30 @@ export default function AdminDashboardPage() {
             Open inventory <ArrowRight size={16} aria-hidden="true" />
           </span>
         </Link>
+        <Link to="/admin/menu" className="card card-link">
+          <BookOpen size={28} className="card-icon" aria-hidden="true" />
+          <h2>Menu &amp; recipes</h2>
+          <p className="muted">See every pizza, its recipe stock and how many more the kitchen can make.</p>
+          <span className="card-cta">
+            Open menu <ArrowRight size={16} aria-hidden="true" />
+          </span>
+        </Link>
+        <Link to="/profile" className="card card-link">
+          <UserCog size={28} className="card-icon" aria-hidden="true" />
+          <h2>My account</h2>
+          <p className="muted">Your admin profile, password reset and developer tools.</p>
+          <span className="card-cta">
+            Open profile <ArrowRight size={16} aria-hidden="true" />
+          </span>
+        </Link>
+        <a href={API_DOCS_URL} target="_blank" rel="noreferrer" className="card card-link">
+          <ExternalLink size={28} className="card-icon" aria-hidden="true" />
+          <h2>API docs (Swagger)</h2>
+          <p className="muted">All backend endpoints, documented and testable in the browser.</p>
+          <span className="card-cta">
+            Open docs <ArrowRight size={16} aria-hidden="true" />
+          </span>
+        </a>
       </div>
     </main>
   );

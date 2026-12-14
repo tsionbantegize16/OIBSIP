@@ -20,12 +20,15 @@ import AdminDashboardPage from "./pages/AdminDashboardPage";
 import AdminOrdersPage from "./pages/AdminOrdersPage";
 import AdminInventoryPage from "./pages/AdminInventoryPage";
 import NotFoundPage from "./pages/NotFoundPage";
+import HomePage from "./pages/HomePage";
+import ProfilePage from "./pages/ProfilePage";
+import AdminMenuPage from "./pages/AdminMenuPage";
 
-// "/" sends everyone to the right starting page.
+// "/" is the public landing page for guests; signed-in users go to their dashboard.
 function HomeRedirect() {
   const { isAuthenticated, isLoading, role } = useAuth();
   if (isLoading) return <FullPageLoader />;
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (!isAuthenticated) return <HomePage />;
   return <Navigate to={role === "admin" ? "/admin/dashboard" : "/dashboard"} replace />;
 }
 
@@ -60,6 +63,15 @@ export default function App() {
             <Route path="/verify-email" element={<VerifyEmailPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/admin/login" element={<AdminLoginPage />} />
+            <Route path="/menu" element={<HomePage />} />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute allowAdmin>
+                  <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Customers */}
             <Route element={<ProtectedRoute />}>
@@ -73,6 +85,7 @@ export default function App() {
               <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
               <Route path="/admin/orders" element={<AdminOrdersPage />} />
               <Route path="/admin/inventory" element={<AdminInventoryPage />} />
+              <Route path="/admin/menu" element={<AdminMenuPage />} />
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />
