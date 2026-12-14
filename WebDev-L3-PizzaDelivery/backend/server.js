@@ -18,6 +18,8 @@ const menuRoutes = require("./routes/menuRoutes");
 const orderRoutes = require("./routes/orderRoutes");
 const adminInventoryRoutes = require("./routes/adminInventoryRoutes");
 const { startLowStockCron } = require("./jobs/lowStockCron");
+const adminOrderRoutes = require("./routes/adminOrderRoutes");
+const { initOrderSocket } = require("./sockets/orderSocket");
 const { describePaymentMode } = require("./config/razorpay");
 
 const app = express();
@@ -64,17 +66,15 @@ app.use("/api/auth", authRoutes);
 app.use("/api", menuRoutes); // GET /api/menu, GET /api/ingredients
 app.use("/api/orders", orderRoutes);
 app.use("/api/admin/inventory", protect, requireAdmin, adminInventoryRoutes);
+app.use("/api/admin/orders", protect, requireAdmin, adminOrderRoutes);
 
 // Must stay after all routes.
 app.use(notFound);
 app.use(errorHandler);
 
-io.on("connection", (socket) => {
-  console.log("Client connected:", socket.id);
-  socket.on("disconnect", () => {
-    console.log("Client disconnected:", socket.id);
-  });
-});
+// Rooms + "order:statusUpdated" (see sockets/orderSocket.js).
+initOrderSocket(io);
+app.set("io", io);
 
 const start = async () => {
   try {

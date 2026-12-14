@@ -5,14 +5,14 @@ const httpError = require("../utils/httpError");
 const { priceOrderItems } = require("../services/orderPricing");
 const { getRazorpay, isRazorpayConfigured, isMockMode } = require("../config/razorpay");
 const { deductStockForOrder } = require("../services/inventoryService");
+const { emitOrderStatusUpdate } = require("../sockets/orderSocket");
 
 /**
  * Runs after an order is confirmed as PAID.
  * Stock deduction is guarded inside deductStockForOrder (atomic
  * inventoryDeducted flag), so calling this more than once is safe.
  * Low-stock emails are sent by the node-cron job (jobs/lowStockCron.js).
- * TODO(Module 6): emit the Socket.io "Order Received" (paid) event to the
- * customer and admin rooms from verifyPayment, after this hook runs.
+ * The Socket.io "order:statusUpdated" event is emitted by verifyPayment.
  */
 const onOrderPaid = async (order) => {
   try {
@@ -149,6 +149,7 @@ const verifyPayment = async (req, res) => {
     order.paymentStatus = "FAILED";
     order.statusHistory.push({ status: "Payment Failed", note: "Signature verification failed" });
     await order.save();
+    emitOrderStatusUpdate(order);
     throw httpError(400, "Payment verification failed: invalid signature");
   }
 
@@ -164,6 +165,7 @@ const verifyPayment = async (req, res) => {
   await order.save();
 
   await onOrderPaid(order);
+  emitOrderStatusUpdate(order); // customer + admins see the paid order live
 
   res.json({ success: true, order });
 };
