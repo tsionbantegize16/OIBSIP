@@ -1,11 +1,13 @@
 import { Link, NavLink } from "react-router-dom";
-import { LayoutDashboard, LogIn, LogOut, Pizza, ShieldCheck, UserPlus } from "lucide-react";
+import { LayoutDashboard, LogIn, LogOut, Pizza, ShieldCheck, ShoppingBag, UserPlus } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
+import { useOrderDraft } from "../hooks/useOrderDraft";
 
 const navClass = ({ isActive }) => `nav-link${isActive ? " active" : ""}`;
 
 export default function Navbar() {
   const { user, role, isAuthenticated, isLoading, logout } = useAuth();
+  const { itemCount } = useOrderDraft();
   const isAdmin = role === "admin";
 
   return (
@@ -27,6 +29,17 @@ export default function Navbar() {
                   <LayoutDashboard size={18} aria-hidden="true" />
                   Dashboard
                 </NavLink>
+                {!isAdmin && (
+                  <NavLink to="/order-summary" className={navClass}>
+                    <ShoppingBag size={18} aria-hidden="true" />
+                    Order
+                    {itemCount > 0 && (
+                      <span className="badge" aria-label={`${itemCount} items`}>
+                        {itemCount}
+                      </span>
+                    )}
+                  </NavLink>
+                )}
 
                 <div className="nav-user" title={user?.email}>
                   <span className="avatar" aria-hidden="true">

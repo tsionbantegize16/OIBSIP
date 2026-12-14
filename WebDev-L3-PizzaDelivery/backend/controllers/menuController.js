@@ -27,19 +27,23 @@ const getMenu = async (req, res) => {
 };
 
 // GET /api/ingredients?category=base|sauce|cheese|vegetable
-// Public view: exact stock numbers stay private; `inStock` tells the
-// pizza builder whether an option can be picked.
+// Includes stock levels so the pizza builder can show live stock status
+// (In Stock / Low Stock / Out of Stock) and cap quantities.
 const getIngredients = async (req, res) => {
   const category = req.query.category?.toLowerCase();
   checkCategory(category, Ingredient.CATEGORIES);
 
   const filter = { isAvailable: true, ...(category && { category }) };
   const docs = await Ingredient.find(filter)
-    .select("name category price stockQty")
+    .select("name category price stockQty lowStockThreshold")
     .sort({ category: 1, price: 1, name: 1 })
     .lean();
 
-  const ingredients = docs.map(({ stockQty, ...i }) => ({ ...i, inStock: stockQty > 0 }));
+  const ingredients = docs.map((i) => ({
+    ...i,
+    inStock: i.stockQty > 0,
+    isLowStock: i.stockQty > 0 && i.stockQty <= i.lowStockThreshold,
+  }));
 
   // Grouped in builder step order: base -> sauce -> cheese -> vegetable.
   const byCategory = {};

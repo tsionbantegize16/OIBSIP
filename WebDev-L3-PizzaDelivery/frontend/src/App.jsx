@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { OrderDraftProvider } from "./context/OrderDraftContext";
 import { useAuth } from "./hooks/useAuth";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -12,7 +13,8 @@ import LoginPage from "./pages/LoginPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import AdminLoginPage from "./pages/AdminLoginPage";
-import DashboardPage from "./pages/DashboardPage";
+import UserDashboardPage from "./pages/UserDashboardPage";
+import OrderSummaryPage from "./pages/OrderSummaryPage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
@@ -24,38 +26,52 @@ function HomeRedirect() {
   return <Navigate to={role === "admin" ? "/admin/dashboard" : "/dashboard"} replace />;
 }
 
+// One order draft per signed-in user (re-mounts when the user changes).
+function DraftScope({ children }) {
+  const { user } = useAuth();
+  const userId = user?.id || user?._id || null;
+  return (
+    <OrderDraftProvider key={userId || "guest"} userId={userId}>
+      {children}
+    </OrderDraftProvider>
+  );
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Navbar />
-        <Routes>
-          <Route path="/" element={<HomeRedirect />} />
+        <DraftScope>
+          <Navbar />
+          <Routes>
+            <Route path="/" element={<HomeRedirect />} />
 
-          {/* Guests only (signed-in users are sent to their dashboard) */}
-          <Route element={<GuestRoute />}>
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          </Route>
+            {/* Guests only (signed-in users are sent to their dashboard) */}
+            <Route element={<GuestRoute />}>
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            </Route>
 
-          {/* Open to everyone: these come from email links */}
-          <Route path="/verify-email" element={<VerifyEmailPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/admin/login" element={<AdminLoginPage />} />
+            {/* Open to everyone: these come from email links */}
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/admin/login" element={<AdminLoginPage />} />
 
-          {/* Customers */}
-          <Route element={<ProtectedRoute />}>
-            <Route path="/dashboard" element={<DashboardPage />} />
-          </Route>
+            {/* Customers */}
+            <Route element={<ProtectedRoute />}>
+              <Route path="/dashboard" element={<UserDashboardPage />} />
+              <Route path="/order-summary" element={<OrderSummaryPage />} />
+            </Route>
 
-          {/* Admins */}
-          <Route element={<AdminRoute />}>
-            <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
-          </Route>
+            {/* Admins */}
+            <Route element={<AdminRoute />}>
+              <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
+            </Route>
 
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </DraftScope>
       </AuthProvider>
     </BrowserRouter>
   );

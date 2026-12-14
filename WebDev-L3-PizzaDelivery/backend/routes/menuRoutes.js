@@ -23,7 +23,10 @@ const router = express.Router();
  *         - $ref: '#/components/schemas/IngredientSummary'
  *         - type: object
  *           properties:
- *             inStock: { type: boolean, example: true }
+ *             stockQty: { type: integer, example: 80 }
+ *             lowStockThreshold: { type: integer, example: 20 }
+ *             inStock: { type: boolean, example: true, description: "stockQty > 0" }
+ *             isLowStock: { type: boolean, example: false, description: "0 < stockQty <= lowStockThreshold" }
  *     Pizza:
  *       type: object
  *       properties:
@@ -80,8 +83,8 @@ router.get("/menu", getMenu);
  *     summary: List available ingredients for the custom pizza builder
  *     description: >
  *       Returns a flat `ingredients` list plus `byCategory`, grouped in builder
- *       step order (base, sauce, cheese, vegetable). Exact stock numbers are not
- *       exposed; `inStock` says whether an option can be selected.
+ *       step order (base, sauce, cheese, vegetable). Each ingredient includes
+ *       `stockQty`, `lowStockThreshold`, `inStock` and `isLowStock` for live stock status.
  *     tags: [Menu]
  *     parameters:
  *       - in: query
